@@ -78,32 +78,36 @@ public class LoginFrame extends JFrame {
     }
 
     private void performLogin(ActionEvent e) {
+        try {
+            String username = usernameField.getText().trim();
+            String password = new String(passwordField.getPassword());
 
-        String username = usernameField.getText().trim();
-        String password = new String(passwordField.getPassword());
+            if (username.isEmpty() || password.isEmpty()) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Please fill in all fields",
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
 
-        if (username.isEmpty() || password.isEmpty()) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Please fill in all fields",
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
-            return;
-        }
-
-        User user = dataService.authenticateUser(username, password);
+            User user = dataService.authenticateUser(username, password);
 
 
-        if (user instanceof Student) {
-            openStudentDashboard((Student) user);
-        } else {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Invalid username or password",
-                    "Login Failed",
-                    JOptionPane.ERROR_MESSAGE
-            );
+            if (user instanceof Student) {
+                openStudentDashboard((Student) user);
+            } else {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Invalid username or password",
+                        "Login Failed",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            JOptionPane.showMessageDialog(this, ex.toString(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 

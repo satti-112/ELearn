@@ -77,28 +77,33 @@ public class StudentDashboard extends JFrame {
     }
 
     private void openSelectedCourse() {
-        int selectedRow = courseTable.getSelectedRow();
-        if (selectedRow == -1) {
-            JOptionPane.showMessageDialog(this, "Please select a course to continue.", "No Course Selected", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        // Get the course ID from the selected row (Column 0)
-        String courseId = (String) courseTable.getValueAt(selectedRow, 0);
-
-        // Find the actual Course object
-        Course selectedCourse = null;
-        for (Course c : dataService.getAllCourses()) {
-            if (c.getCourseId().equals(courseId)) {
-                selectedCourse = c;
-                break;
+        try {
+            int selectedRow = courseTable.getSelectedRow();
+            if (selectedRow == -1) {
+                JOptionPane.showMessageDialog(this, "Please select a course to continue.", "No Course Selected", JOptionPane.WARNING_MESSAGE);
+                return;
             }
-        }
 
-        if (selectedCourse != null) {
-            // OPEN THE COURSE VIEWER WINDOW
-            new CourseDetailFrame((Student) student, selectedCourse, dataService).setVisible(true);
-            // Optional: this.dispose(); // Close dashboard if you want
+            // Get the course ID from the selected row (Column 0)
+            String courseId = (String) courseTable.getValueAt(selectedRow, 0);
+
+            // Find the actual Course object
+            Course selectedCourse = null;
+            for (Course c : dataService.getAllCourses()) {
+                if (c.getCourseId().equals(courseId)) {
+                    selectedCourse = c;
+                    break;
+                }
+            }
+
+            if (selectedCourse != null) {
+                // OPEN THE COURSE VIEWER WINDOW
+                new CourseDetailFrame((Student) student, selectedCourse, dataService).setVisible(true);
+                // Optional: this.dispose(); // Close dashboard if you want
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            JOptionPane.showMessageDialog(this, ex.toString(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 }

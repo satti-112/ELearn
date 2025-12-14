@@ -34,15 +34,20 @@ public class AssignmentFrame extends JFrame {
 
         JButton submit = new JButton("Submit");
         submit.addActionListener(e -> {
-            String text = submission.getText().trim();
-            if (text.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Please enter your submission text", "Error", JOptionPane.ERROR_MESSAGE);
-                return;
+            try {
+                String text = submission.getText().trim();
+                if (text.isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "Please enter your submission text", "Error", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+                boolean ok = dataService.submitAssignment(student, courseId, assignment.getAssignmentId(), text);
+                if (ok) JOptionPane.showMessageDialog(this, "Submission saved", "Success", JOptionPane.INFORMATION_MESSAGE);
+                else JOptionPane.showMessageDialog(this, "Submission failed", "Error", JOptionPane.ERROR_MESSAGE);
+                this.dispose();
+            } catch (Exception ex) {
+                ex.printStackTrace();
+                JOptionPane.showMessageDialog(this, ex.toString(), "Error", JOptionPane.ERROR_MESSAGE);
             }
-            boolean ok = dataService.submitAssignment(student, courseId, assignment.getAssignmentId(), text);
-            if (ok) JOptionPane.showMessageDialog(this, "Submission saved", "Success", JOptionPane.INFORMATION_MESSAGE);
-            else JOptionPane.showMessageDialog(this, "Submission failed", "Error", JOptionPane.ERROR_MESSAGE);
-            this.dispose();
         });
         main.add(submit, BorderLayout.SOUTH);
 

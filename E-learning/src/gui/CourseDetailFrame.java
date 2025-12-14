@@ -1,11 +1,12 @@
 package gui;
-
+ 
 import model.*;
 import service.DataService;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.util.List;
+import model.Module;
 
 public class CourseDetailFrame extends JFrame {
     private Student student;
@@ -43,50 +44,116 @@ public class CourseDetailFrame extends JFrame {
         // Center: modules / quizzes / assignments
         JPanel center = new JPanel(new GridLayout(1,3,10,10));
 
-        // Modules
+        // Modules (left) and details (right)
         DefaultListModel<String> modModel = new DefaultListModel<>();
         for (Module m : course.getModules()) modModel.addElement(m.getTitle() + " (" + m.getDuration() + " min)");
         JList<String> modList = new JList<>(modModel);
-        center.add(new JScrollPane(modList));
+        modList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
-        // Quizzes
-        DefaultListModel<String> quizModel = new DefaultListModel<>();
-        for (Quiz q : course.getQuizzes()) quizModel.addElement(q.getTitle());
-        JList<String> quizList = new JList<>(quizModel);
-        JPanel quizPanel = new JPanel(new BorderLayout());
-        quizPanel.add(new JLabel("Quizzes"), BorderLayout.NORTH);
-        quizPanel.add(new JScrollPane(quizList), BorderLayout.CENTER);
-        JButton takeQuiz = new JButton("Take Selected Quiz");
-        takeQuiz.addActionListener(e -> {
-            int idx = quizList.getSelectedIndex();
-            if (idx >= 0) {
-                Quiz q = course.getQuizzes().get(idx);
-                new QuizFrame(student, course, q, dataService).setVisible(true);
-                updateProgress();
+        // Details panel: description + video list
+        JTextArea detailsText = new JTextArea();
+        detailsText.setEditable(false);
+        detailsText.setLineWrap(true);
+        detailsText.setWrapStyleWord(true);
+
+        DefaultListModel<VideoLecture> videoModel = new DefaultListModel<>();
+        JList<VideoLecture> videoList = new JList<>(videoModel);
+        videoList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        videoList.setCellRenderer((list, value, index, isSelected, cellHasFocus) -> new JLabel(value.getTitle()));
+
+        JButton playVideoBtn = new JButton("Play Selected Video");
+        playVideoBtn.addActionListener(ev -> {
+            VideoLecture sel = videoList.getSelectedValue();
+            if (sel == null) { JOptionPane.showMessageDialog(this, "Select a video to play", "No Video Selected", JOptionPane.WARNING_MESSAGE); return; }
+            String url = sel.getVideoUrl();
+            if (url == null || url.isEmpty()) { JOptionPane.showMessageDialog(this, "No URL available for this video", "No URL", JOptionPane.ERROR_MESSAGE); return; }
+            try {
+                java.awt.Desktop.getDesktop().browse(new java.net.URI(url));
+            } catch (Exception ex) {
+                ex.printStackTrace();
+                JOptionPane.showMessageDialog(this, "Could not open URL: " + ex.toString(), "Error", JOptionPane.ERROR_MESSAGE);
             }
         });
-        quizPanel.add(takeQuiz, BorderLayout.SOUTH);
-        center.add(quizPanel);
 
-        // Assignments
-        DefaultListModel<model.Assignment> assignModel = new DefaultListModel<>();
-        List<model.Assignment> assigns = dataService.getAssignmentsForCourse(course.getCourseId());
-        for (model.Assignment a : assigns) assignModel.addElement(a);
-        JList<model.Assignment> assignList = new JList<>(assignModel);
-        assignList.setCellRenderer((list, value, index, isSelected, cellHasFocus) -> new JLabel(value.getTitle()));
-        JPanel assignPanel = new JPanel(new BorderLayout());
-        assignPanel.add(new JLabel("Assignments"), BorderLayout.NORTH);
-        assignPanel.add(new JScrollPane(assignList), BorderLayout.CENTER);
-        JButton submitAssign = new JButton("Submit Assignment");
-        submitAssign.addActionListener(e -> {
-            int idx = assignList.getSelectedIndex();
-            if (idx >= 0) {
-                model.Assignment a = assignModel.get(idx);
-                new AssignmentFrame(student, course.getCourseId(), a, dataService).setVisible(true);
+        JPanel detailsPanel = new JPanel(new BorderLayout());
+        detailsPanel.add(new JScrollPane(detailsText), BorderLayout.CENTER);
+        JPanel videoBox = new JPanel(new BorderLayout());
+        videoBox.add(new JScrollPane(videoList), BorderLayout.CENTER);
+        videoBox.add(playVideoBtn, BorderLayout.SOUTH);
+        detailsPanel.add(videoBox, BorderLayout.SOUTH);
+
+        JSplitPane modulesSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, new JScrollPane(modList), detailsPanel);
+        modulesSplit.setResizeWeight(0.35);
+        center.add(modulesSplit);
+
+        // Show module details when selection changes
+        modList.addListSelectionListener(e -> {
+            if (e.getValueIsAdjusting()) return;
+            int idx = modList.getSelectedIndex();
+            if (idx >= 0 && idx < course.getModules().size()) {
+                Module m = course.getModules().get(idx);
+                StringBuilder sb = new StringBuilder();
+                sb.append(m.getTitle()).append("\n\n");
+                sb.append(m.getDescription()).append("\n\n");
+
+                if (!m.getContents().isEmpty()) {
+                    sb.append("Contents:\n");
+                    for (Content c : m.getContents()) {
+                        sb.append("- ").append(c.getTitle()).append(": ").append(c.getBody()).append("\n");
+                    }
+                    sb.append("\n");
+                }
+
+                if (!m.getResources().isEmpty()) {
+                    sb.append("Resources:\n");
+                    for (Resource r : m.getResources()) {
+                        sb.append("- ").append(r.getTitle()).append(" (" + r.getType() + ")\n");
+                    }
+                    sb.append("\n");
+                }
+
+                detailsText.setText(sb.toString());
+
+                // populate videos list
+                videoModel.clear();
+                for (VideoLecture v : m.getVideoLectures()) videoModel.addElement(v);
+            } else {
+                detailsText.setText("");
+                videoModel.clear();
             }
         });
-        assignPanel.add(submitAssign, BorderLayout.SOUTH);
-        center.add(assignPanel);
+
+        // Right-side quick actions: open separate frames for quizzes and assignments
+        JPanel rightActions = new JPanel(new GridLayout(4,1,5,5));
+        rightActions.add(new JLabel("Actions", JLabel.CENTER));
+
+        JButton viewQuizzes = new JButton("View Quizzes");
+        viewQuizzes.addActionListener(e -> {
+            try {
+                new QuizListFrame(student, course, dataService).setVisible(true);
+            } catch (Exception ex) {
+                ex.printStackTrace();
+                JOptionPane.showMessageDialog(this, ex.toString(), "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+        rightActions.add(viewQuizzes);
+
+        JButton viewAssignments = new JButton("View Assignments");
+        viewAssignments.addActionListener(e -> {
+            try {
+                new AssignmentListFrame(student, course, dataService).setVisible(true);
+            } catch (Exception ex) {
+                ex.printStackTrace();
+                JOptionPane.showMessageDialog(this, ex.toString(), "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+        rightActions.add(viewAssignments);
+
+        JButton refreshBtn = new JButton("Refresh Progress");
+        refreshBtn.addActionListener(e -> updateProgress());
+        rightActions.add(refreshBtn);
+
+        center.add(rightActions);
 
         main.add(center, BorderLayout.CENTER);
 

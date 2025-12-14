@@ -83,8 +83,23 @@ public class DataService {
                     "To simplify a fraction, divide the top and bottom by the highest number that can divide into both numbers exactly."
             ));
 
-            math6.addModule(ratioModule);
+            math6.addModule(ratioModule); 
             math6.addModule(fractionModule);
+
+            // Sample Quiz for math6
+            Quiz mathQuiz = new Quiz("quiz_m6_1", "Ratios & Fractions Quiz", "Basic checks", 60.0, 15);
+            Question mq1 = new Question("mq1", "What is the simplified form of 8/4?", 0, 10);
+            mq1.addOption("2");
+            mq1.addOption("4");
+            mq1.addOption("1/2");
+            mq1.addOption("8");
+            mathQuiz.addQuestion(mq1);
+            math6.addQuiz(mathQuiz);
+            math6.addQuiz(mathQuiz);
+
+            // Sample Assignment for math6
+            model.Assignment assign1 = new model.Assignment("assign_m6_1", "Ratio Practice", "Solve the provided ratio exercises and submit your answers.", "No due date");
+            addAssignment(math6.getCourseId(), assign1);
 
             // ==============================
             // 3️⃣ Grade 6 English Course
@@ -303,5 +318,33 @@ public class DataService {
             }
         }
         saveData();
+    }
+
+    // Add a question to a quiz within a course
+    public boolean addQuestionToQuiz(String courseId, String quizId, Question question) {
+        for (Course c : courses) {
+            if (c.getCourseId().equals(courseId)) {
+                for (Quiz q : c.getQuizzes()) {
+                    if (q.getQuizId().equals(quizId)) {
+                        q.addQuestion(question);
+                        saveData();
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    // Add a quiz to a course
+    public boolean addQuizToCourse(String courseId, Quiz quiz) {
+        for (Course c : courses) {
+            if (c.getCourseId().equals(courseId)) {
+                c.addQuiz(quiz);
+                saveData();
+                return true;
+            }
+        }
+        return false;
     }
 }

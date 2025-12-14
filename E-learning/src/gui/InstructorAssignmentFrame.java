@@ -33,14 +33,19 @@ public class InstructorAssignmentFrame extends JFrame {
 
         JButton create = new JButton("Create Assignment");
         create.addActionListener(e -> {
-            String t = title.getText().trim();
-            String d = desc.getText().trim();
-            if (t.isEmpty() || d.isEmpty()) { JOptionPane.showMessageDialog(this, "Please fill all fields", "Error", JOptionPane.ERROR_MESSAGE); return; }
-            String aid = "assign_" + UUID.randomUUID().toString().substring(0,8);
-            Assignment a = new Assignment(aid, t, d, "No due date");
-            dataService.addAssignment(course.getCourseId(), a);
-            JOptionPane.showMessageDialog(this, "Assignment created", "Success", JOptionPane.INFORMATION_MESSAGE);
-            this.dispose();
+            try {
+                String t = title.getText().trim();
+                String d = desc.getText().trim();
+                if (t.isEmpty() || d.isEmpty()) { JOptionPane.showMessageDialog(this, "Please fill all fields", "Error", JOptionPane.ERROR_MESSAGE); return; }
+                String aid = "assign_" + UUID.randomUUID().toString().substring(0,8);
+                Assignment a = new Assignment(aid, t, d, "No due date");
+                dataService.addAssignment(course.getCourseId(), a);
+                JOptionPane.showMessageDialog(this, "Assignment created", "Success", JOptionPane.INFORMATION_MESSAGE);
+                this.dispose();
+            } catch (Exception ex) {
+                ex.printStackTrace();
+                JOptionPane.showMessageDialog(this, ex.toString(), "Error", JOptionPane.ERROR_MESSAGE);
+            }
         });
 
         main.add(form, BorderLayout.CENTER);

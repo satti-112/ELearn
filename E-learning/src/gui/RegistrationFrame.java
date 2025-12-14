@@ -87,66 +87,70 @@ public class RegistrationFrame extends JFrame {
     }
 
     private void performRegistration(ActionEvent e) {
+        try {
+            String firstName = firstNameField.getText().trim();
+            String lastName = lastNameField.getText().trim();
+            String email = emailField.getText().trim();
+            String username = usernameField.getText().trim();
+            String password = new String(passwordField.getPassword());
+            String confirmPassword = new String(confirmPasswordField.getPassword());
 
-        String firstName = firstNameField.getText().trim();
-        String lastName = lastNameField.getText().trim();
-        String email = emailField.getText().trim();
-        String username = usernameField.getText().trim();
-        String password = new String(passwordField.getPassword());
-        String confirmPassword = new String(confirmPasswordField.getPassword());
+            // -------- VALIDATION --------
+            if (firstName.isEmpty() || lastName.isEmpty() ||
+                    email.isEmpty() || username.isEmpty() ||
+                    password.isEmpty()) {
 
-        // -------- VALIDATION --------
-        if (firstName.isEmpty() || lastName.isEmpty() ||
-                email.isEmpty() || username.isEmpty() ||
-                password.isEmpty()) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Please fill in all fields",
+                        "Validation Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Please fill in all fields",
-                    "Validation Error",
-                    JOptionPane.ERROR_MESSAGE
+            if (!password.equals(confirmPassword)) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Passwords do not match",
+                        "Validation Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
+
+            // -------- CREATE STUDENT --------
+            String userId = "stu_" + System.currentTimeMillis();
+
+            User student = new Student(
+                    userId,
+                    username,
+                    email,
+                    password,
+                    firstName,
+                    lastName
             );
-            return;
-        }
 
-        if (!password.equals(confirmPassword)) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Passwords do not match",
-                    "Validation Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
-            return;
-        }
-
-        // -------- CREATE STUDENT --------
-        String userId = "stu_" + System.currentTimeMillis();
-
-        User student = new Student(
-                userId,
-                username,
-                email,
-                password,
-                firstName,
-                lastName
-        );
-
-        if (dataService.registerUser(student)) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Registration successful! Please login.",
-                    "Success",
-                    JOptionPane.INFORMATION_MESSAGE
-            );
-            loginFrame.setVisible(true);
-            this.dispose();
-        } else {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Registration failed. Username already exists.",
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
+            if (dataService.registerUser(student)) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Registration successful! Please login.",
+                        "Success",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+                loginFrame.setVisible(true);
+                this.dispose();
+            } else {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Registration failed. Username already exists.",
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            JOptionPane.showMessageDialog(this, ex.toString(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 }

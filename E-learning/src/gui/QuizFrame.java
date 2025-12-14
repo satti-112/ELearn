@@ -57,21 +57,26 @@ public class QuizFrame extends JFrame {
     }
 
     private void submitQuiz() {
-        int totalPoints = quiz.getTotalPoints();
-        int earned = 0;
-        List<Question> questions = quiz.getQuestions();
-        for (int i = 0; i < groups.size(); i++) {
-            ButtonGroup bg = groups.get(i);
-            String sel = null;
-            if (bg.getSelection() != null) sel = bg.getSelection().getActionCommand();
-            int selected = sel == null ? -1 : Integer.parseInt(sel);
-            Question q = questions.get(i);
-            if (selected == q.getCorrectOptionIndex()) earned += q.getPoints();
-        }
+        try {
+            int totalPoints = quiz.getTotalPoints();
+            int earned = 0;
+            List<Question> questions = quiz.getQuestions();
+            for (int i = 0; i < groups.size(); i++) {
+                ButtonGroup bg = groups.get(i);
+                String sel = null;
+                if (bg.getSelection() != null) sel = bg.getSelection().getActionCommand();
+                int selected = sel == null ? -1 : Integer.parseInt(sel);
+                Question q = questions.get(i);
+                if (selected == q.getCorrectOptionIndex()) earned += q.getPoints();
+            }
 
-        double percent = totalPoints == 0 ? 0 : (earned * 100.0 / totalPoints);
-        dataService.submitQuizScore(student, course.getCourseId(), quiz.getQuizId(), percent);
-        JOptionPane.showMessageDialog(this, "You scored " + String.format("%.1f", percent) + "%", "Quiz Result", JOptionPane.INFORMATION_MESSAGE);
-        this.dispose();
+            double percent = totalPoints == 0 ? 0 : (earned * 100.0 / totalPoints);
+            dataService.submitQuizScore(student, course.getCourseId(), quiz.getQuizId(), percent);
+            JOptionPane.showMessageDialog(this, "You scored " + String.format("%.1f", percent) + "%", "Quiz Result", JOptionPane.INFORMATION_MESSAGE);
+            this.dispose();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            JOptionPane.showMessageDialog(this, ex.toString(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
     }
 }

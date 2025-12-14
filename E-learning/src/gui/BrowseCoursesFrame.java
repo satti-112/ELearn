@@ -38,16 +38,21 @@ public class BrowseCoursesFrame extends JFrame {
 
         JButton enrollBtn = new JButton("Enroll Selected");
         enrollBtn.addActionListener(e -> {
-            int sel = table.getSelectedRow();
-            if (sel < 0) { JOptionPane.showMessageDialog(this, "Select a course to enroll", "Error", JOptionPane.ERROR_MESSAGE); return; }
-            String courseId = (String) model.getValueAt(sel, 0);
-            Course chosen = null;
-            for (Course c : dataService.getAllCourses()) if (c.getCourseId().equals(courseId)) { chosen = c; break; }
-            if (chosen != null) {
-                dataService.enrollStudentInCourse(student, chosen);
-                JOptionPane.showMessageDialog(this, "Enrolled in " + chosen.getTitle(), "Success", JOptionPane.INFORMATION_MESSAGE);
-                parent.revalidate();
-                parent.repaint();
+            try {
+                int sel = table.getSelectedRow();
+                if (sel < 0) { JOptionPane.showMessageDialog(this, "Select a course to enroll", "Error", JOptionPane.ERROR_MESSAGE); return; }
+                String courseId = (String) model.getValueAt(sel, 0);
+                Course chosen = null;
+                for (Course c : dataService.getAllCourses()) if (c.getCourseId().equals(courseId)) { chosen = c; break; }
+                if (chosen != null) {
+                    dataService.enrollStudentInCourse(student, chosen);
+                    JOptionPane.showMessageDialog(this, "Enrolled in " + chosen.getTitle(), "Success", JOptionPane.INFORMATION_MESSAGE);
+                    parent.revalidate();
+                    parent.repaint();
+                }
+            } catch (Exception ex) {
+                ex.printStackTrace();
+                JOptionPane.showMessageDialog(this, ex.toString(), "Error", JOptionPane.ERROR_MESSAGE);
             }
         });
 
