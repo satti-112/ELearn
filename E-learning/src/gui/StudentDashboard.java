@@ -70,7 +70,10 @@ public class StudentDashboard extends JFrame {
         JButton browseBtn = new JButton("Browse Courses");
         browseBtn.addActionListener(e -> new BrowseCoursesFrame(student, dataService, this).setVisible(true));
         buttonPanel.add(browseBtn);
-
+        
+        JButton certBtn = new JButton("My Certificates");
+        certBtn.addActionListener(e -> new CertificateListFrame((Student) student, dataService).setVisible(true));
+        buttonPanel.add(certBtn);
         buttonPanel.add(refreshBtn);
         buttonPanel.add(openCourseBtn);
         add(buttonPanel, BorderLayout.SOUTH);

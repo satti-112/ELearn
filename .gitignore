@@ -1,0 +1,14 @@
+# Build outputs
+out/
+*.class
+
+# Runtime data
+data/
+
+# IDE files
+.idea/
+*.iml
+
+# Misc
+Main/
+*.log
